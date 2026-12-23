@@ -1,6 +1,7 @@
 // Real 3D Earth for the hero: NASA Blue Marble on a sphere, spinning on a tilted axis
 // under a fixed sun, with satellites whose orbits pass properly behind the planet.
-// If WebGL or the texture is unavailable, the page keeps showing the static photo.
+// Choosing an office turns the globe to face it, marks it, then lets the planet drift on.
+// If WebGL or the texture is unavailable, or the visitor is saving data, the page keeps showing the static photo.
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";
 
 const planetEl = document.querySelector(".planet");
@@ -8,7 +9,7 @@ const canvas = document.querySelector(".globe-gl");
 const hero = document.querySelector(".hero");
 
 let renderer = null;
-try {
+if (!navigator.connection?.saveData) try {
   renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: devicePixelRatio < 2, powerPreference: "high-performance" });
 } catch { /* no WebGL: keep the photo */ }
 
@@ -29,13 +30,14 @@ function init() {
   sun.position.copy(SUN);
   scene.add(sun, new THREE.AmbientLight(0x8fb0ea, 0.6));
 
-  // Earth's 23.4° axial tilt, leaned slightly toward the viewer so the northern hemisphere shows
-  const axis = new THREE.Group();
-  axis.rotation.set(0.32, 0, -0.41);
-  scene.add(axis);
+  // Earth's 23.4° axial tilt, leaned slightly toward the viewer so the northern hemisphere shows.
+  // `globe` carries the surface, clouds and office markers, so they always turn together
+  const TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.32, 0, -0.41));
+  const globe = new THREE.Group();
+  scene.add(globe);
   const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96),
     new THREE.MeshPhongMaterial({ specular: 0x1c2a3c, shininess: 14 }));
-  axis.add(earth);
+  globe.add(earth);
 
   // Clouds: a slightly larger sphere, drifting a little faster than the surface
   const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.006, 128, 96), new THREE.ShaderMaterial({
@@ -57,7 +59,7 @@ function init() {
         gl_FragColor = vec4(vec3(light), a);
       }`
   }));
-  axis.add(clouds);
+  globe.add(clouds);
 
   // Atmosphere: a haze on the limb and a glow beyond it, both brighter on the sunlit side
   function atmosphere(side, scale, color, strength, power, halo) {
@@ -139,9 +141,68 @@ function init() {
   orbit({ r: 1.36, tiltX: -1.33, tiltZ: 0.31, period: 18, dots: 360, sats: 1, pathOpacity: 0.22 });
   orbit({ r: 1.6, tiltX: -1.2, tiltZ: -0.16, period: -40, dots: 150, sats: 2, pathOpacity: 0.16 });
 
+  // ---- Offices ----
+  const UP = new THREE.Vector3(0, 1, 0), rad = Math.PI / 180;
+  const places = [...document.querySelectorAll(".place")].map(el => {
+    const lat = el.dataset.lat * rad, lon = el.dataset.lon * rad;
+    const dir = new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), -Math.cos(lat) * Math.sin(lon));
+    return { el, lon, dir };
+  });
+  // A navy-rimmed white dot, so it reads over snow and cloud as well as over ocean
+  const pin = new THREE.Group();
+  const flat = (geometry, color) => new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  const glow = points([0, 0, 0], [1], dotMaterial(0x6e9aca, 46, 0));
+  const rim = flat(new THREE.CircleGeometry(1, 48), 0x0b1730), core = flat(new THREE.CircleGeometry(0.56, 48), 0xffffff);
+  const ring = flat(new THREE.RingGeometry(0.92, 1, 64), 0x6e9aca);
+  pin.add(glow, ring, rim, core);
+  pin.children.forEach((o, i) => { o.renderOrder = 5 + i; });
+  globe.add(pin);
+  const label = document.createElement("span");
+  label.className = "globe-label";
+  planetEl.append(label);
+
+  let spin = 0, drift = 0;                  // longitude turned so far; how far the clouds have slipped ahead
+  let active = null, releaseAt = 0, pinShow = 0;
+  let move = 1, moveTime = 1;               // progress of the current turn, 1 = arrived
+  const from = new THREE.Quaternion(), to = new THREE.Quaternion(), resting = new THREE.Quaternion(), q = new THREE.Quaternion(), v = new THREE.Vector3();
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const restingPose = () => resting.copy(TILT).multiply(q.setFromAxisAngle(UP, spin));
+
+  // Rotation that brings `dir` to the middle of the part of the globe that is actually in view, north up
+  function facing(dir) {
+    const box = canvas.getBoundingClientRect(), R = box.width * 0.42, cx = box.left + box.width / 2, wide = innerWidth > 960;
+    const x = ((Math.max(cx - R, 0) + Math.min(cx + R, innerWidth)) / 2 - cx) / R;
+    const front = v.set(x, wide ? 0.08 : 0.34, 0); front.z = Math.sqrt(1 - front.lengthSq());
+    const basis = (d, up) => {
+      const u = up.clone().addScaledVector(d, -up.dot(d)).normalize();
+      return new THREE.Matrix4().makeBasis(u.clone().cross(d), u, d);
+    };
+    return new THREE.Quaternion().setFromRotationMatrix(basis(front, new THREE.Vector3(0.12, 1, 0)).multiply(basis(dir, UP).transpose()));
+  }
+  function turn(seconds) { from.copy(globe.quaternion); move = still ? 1 : 0; moveTime = seconds; }
+  function visit(p) {
+    releaseAt = performance.now() + 9000;
+    if (active === p) return;
+    active = p; pinShow = 0;
+    places.forEach(o => o.el.setAttribute("aria-pressed", o === p));
+    to.copy(facing(p.dir));
+    turn(2.2);
+    pin.position.copy(p.dir).multiplyScalar(1.012);
+    pin.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), p.dir);
+    label.textContent = p.el.dataset.name;
+    start();
+  }
+  function release() {
+    spin = -active.lon - Math.PI / 2; // carry on from the longitude in view instead of swinging back
+    active = null;
+    places.forEach(o => o.el.setAttribute("aria-pressed", false));
+    turn(3);
+  }
+
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w && h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    if (active) { to.copy(facing(active.dir)); turn(0.6); }
   }
   resize();
   addEventListener("resize", resize);
@@ -151,8 +212,33 @@ function init() {
   function frame(now) {
     if (!visible || document.hidden) { running = false; return; }
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    earth.rotation.y += dt * Math.PI * 2 / EARTH_PERIOD;
-    clouds.rotation.y = earth.rotation.y * 1.06;
+    const step = dt * Math.PI * 2 / EARTH_PERIOD;
+    if (active && now > releaseAt) release();
+    if (!active) spin += step;
+    drift += step * 0.06;
+    clouds.rotation.y = drift;
+
+    move = Math.min(1, move + dt / moveTime);
+    const e = move < 0.5 ? 4 * move ** 3 : 1 - (-2 * move + 2) ** 3 / 2;
+    globe.quaternion.slerpQuaternions(from, active ? to : restingPose(), e);
+
+    // The marker appears once the globe has nearly arrived
+    pinShow += ((active && move > 0.7 ? 1 : 0) - pinShow) * Math.min(1, dt * 6);
+    pin.visible = pinShow > 0.01;
+    if (pin.visible) {
+      const beat = still ? 0.5 : (now / 2400) % 1;
+      const px = 1 / (canvas.clientWidth * 0.42); // one screen pixel, so the dot is the same size on every screen
+      rim.scale.setScalar(7.5 * px); core.scale.setScalar(7.5 * px);
+      rim.material.opacity = core.material.opacity = pinShow;
+      glow.material.uniforms.uOp.value = pinShow * 0.6;
+      ring.scale.setScalar((8 + 24 * beat) * px);
+      ring.material.opacity = pinShow * (1 - beat) * 0.9;
+      v.copy(pin.position).applyQuaternion(globe.quaternion).project(camera);
+      label.style.left = canvas.offsetLeft + (v.x + 1) / 2 * canvas.clientWidth + "px";
+      label.style.top = canvas.offsetTop + (1 - v.y) / 2 * canvas.clientHeight + "px";
+    }
+    label.style.opacity = pinShow;
+
     for (const o of orbits) o.spin.rotation.z += dt * o.speed;
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
@@ -161,21 +247,31 @@ function init() {
     if (!running && visible && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); }
   };
 
-  // NASA Blue Marble surface + its 2002 cloud layer (the one in the original photo); the 8K surface only where the screen and GPU can use it
-  const big = innerWidth >= 720 && renderer.capabilities.maxTextureSize >= 8192;
-  const loader = new THREE.TextureLoader();
-  Promise.all([
-    loader.loadAsync(big ? "assets/earth-map-8k.jpg" : "assets/earth-map-4k.jpg"),
-    loader.loadAsync("assets/earth-clouds-4k.jpg")
-  ]).then(([surface, cloudTex]) => {
-    const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    surface.colorSpace = THREE.SRGBColorSpace;
-    surface.anisotropy = cloudTex.anisotropy = aniso;
+  // NASA Blue Marble surface + its 2002 cloud layer (the one in the original photo), sized for the screen.
+  // They wait for the page itself, then decode off the main thread so scrolling stays smooth
+  const size = innerWidth >= 720 && renderer.capabilities.maxTextureSize >= 8192 ? "" : "-small";
+  const loader = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" });
+  const texture = async (url, color) => {
+    const t = new THREE.Texture(await loader.loadAsync(url));
+    t.flipY = false;
+    if (color) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    t.needsUpdate = true;
+    return t;
+  };
+  const loaded = document.readyState === "complete" ? Promise.resolve() : new Promise(done => addEventListener("load", done, { once: true }));
+  loaded.then(() => Promise.all([texture(`assets/earth-map${size}.webp`, true), texture(`assets/earth-clouds${size}.webp`)])).then(([surface, cloudTex]) => {
     earth.material.map = surface;
     earth.material.needsUpdate = true;
     clouds.material.uniforms.uMap.value = cloudTex;
+    globe.quaternion.copy(restingPose()); from.copy(resting);
     renderer.render(scene, camera);
     planetEl.classList.add("gl-ready");
+    for (const p of places) {
+      p.el.disabled = false;
+      p.el.addEventListener("click", () => visit(p));
+      p.el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") visit(p); });
+    }
     new IntersectionObserver(en => { visible = en[0].isIntersecting; start(); }).observe(hero);
     document.addEventListener("visibilitychange", start);
     start();
