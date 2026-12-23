@@ -59,6 +59,7 @@
   img { max-width: 100%; display: block; }
   a { color: inherit; }
   ::selection { background: var(--accent); color: var(--space); }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; }
 
   .eyebrow {
@@ -257,27 +258,35 @@
     padding: 11px 20px; border-radius: 999px; cursor: pointer; transition: color .35s; white-space: nowrap;
   }
   .tabs button[aria-selected="true"] { color: #fff; }
-  .tabs button .count { opacity: .55; margin-left: 5px; font-weight: 400; font-size: 12px; }
+  .tabs button .count { opacity: .75; margin-left: 5px; font-weight: 400; font-size: 12px; }
   .tabs .short { display: none; }
-  .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 14px; }
-  .logo-grid[hidden] { display: none; }
-  .logo {
-    background: #fff; border: 1px solid var(--paper-line); border-radius: 16px; aspect-ratio: 16 / 10;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
-    text-decoration: none; position: relative; overflow: hidden;
-    transition: border-color .3s, box-shadow .4s var(--ease), transform .4s var(--ease);
+  .panel[hidden] { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -14px 0 24px; }
+  .chips button {
+    font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink); background: transparent; border: 1px solid #cfd7e3; border-radius: 999px;
+    padding: 8px 15px; cursor: pointer; white-space: nowrap; transition: background .25s, color .25s, border-color .25s;
   }
-  .logo-grid:not(.play) .logo { opacity: 0; }
-  .logo-grid.play .logo { animation: tileIn .8s var(--ease) both; animation-delay: calc(var(--i) * 28ms); }
-  @keyframes tileIn { from { opacity: 0; transform: translateY(16px) scale(.97); } }
-  .logo img { max-height: 58%; max-width: 86%; object-fit: contain; transition: transform .4s var(--ease); }
-  @media (hover: hover) {
-    .logo:hover { border-color: var(--accent); box-shadow: 0 18px 36px -20px rgba(12,20,39,.45); transform: translateY(-3px); }
-    .logo:hover img { transform: scale(1.05) translateY(-6px); }
+  .chips button[aria-pressed="true"] { background: var(--accent-lo); border-color: var(--accent-lo); color: #fff; }
+  @media (hover: hover) { .chips button[aria-pressed="false"]:hover { border-color: var(--accent-lo); color: var(--accent-lo); } }
+  .cos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .co {
+    display: grid; grid-template-columns: 128px 1fr; background: #fff; border: 1px solid var(--paper-line); border-radius: 14px; overflow: hidden;
+    text-decoration: none; min-height: 100px; transition: border-color .3s, box-shadow .4s var(--ease), transform .4s var(--ease);
   }
-  .logo .label { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 11.5px; color: var(--muted); padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s var(--ease); }
-  .logo:hover .label, .logo:focus-visible .label { opacity: 1; transform: none; }
-  .logo .badge { position: absolute; top: 9px; left: 0; right: 0; text-align: center; font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #c62828; }
+  .co[hidden] { display: none; }
+  .co-logo { display: grid; place-items: center; padding: 14px; border-right: 1px solid var(--paper-line); }
+  .co-logo img { max-width: 100px; max-height: 44px; }
+  .co-logo img.plate { border-radius: 5px; }
+  .co-text { display: flex; flex-direction: column; justify-content: center; padding: 13px 16px 14px; min-width: 0; }
+  .co-name { font-size: 15.5px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .co-tick { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; color: var(--accent-lo); order: -1; line-height: 1.5; }
+  .co-tick.acquired { color: #c62828; text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+  .co-what { margin-top: 3px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+  .panel:not(.play) .co { opacity: 0; }
+  .panel.play .co { animation: tileIn .7s var(--ease) both; animation-delay: calc(min(var(--i), 24) * 22ms); }
+  @keyframes tileIn { from { opacity: 0; transform: translateY(14px); } }
+  @media (hover: hover) { .co:hover { border-color: var(--accent); box-shadow: 0 16px 32px -20px rgba(12,20,39,.4); transform: translateY(-2px); } }
+  .show-all { display: none; }
   .disclaimer { font-size: 12.5px; color: var(--muted); margin-top: 32px; }
 
   /* ---------- Memoriam ---------- */
@@ -327,12 +336,13 @@
   @media (prefers-reduced-motion: reduce) {
     /* Keep the slow ambient loops (ticker, orbits); drop everything else */
     *:not(.track):not(.arc):not(.globe), *::before, *::after { animation: none !important; transition: none !important; }
-    .reveal, .stagger > *, .fade-up, .hero h1 .line > span, .logo-grid .logo { opacity: 1 !important; transform: none !important; }
+    .reveal, .stagger > *, .fade-up, .hero h1 .line > span, .panel .co { opacity: 1 !important; transform: none !important; }
   }
 
   /* ---------- Responsive ---------- */
   @media (max-width: 960px) {
     .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 36px; }
+    .cos { grid-template-columns: 1fr 1fr; }
     .focus { grid-template-columns: 1fr 1fr; }
     .stats .wrap { grid-template-columns: 1fr 1fr; }
     .stat, .stat:first-child { padding: 40px 0 36px 24px; border-top: 1px solid var(--line); }
@@ -373,10 +383,19 @@
     .tabs button { flex: 1 1 auto; padding: 11px 5px; font-size: 13.5px; }
     .tabs .full { display: none; }
     .tabs .short { display: inline; }
-    .logo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .logo { border-radius: 14px; }
-    .logo img { max-height: 50%; transform: translateY(-6px); }
-    .logo .label { opacity: 1; transform: none; }
+    /* Filters scroll sideways; long lists start with eight companies */
+    .chips { flex-wrap: nowrap; overflow-x: auto; margin: -6px -20px 18px; padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chips button { padding: 11px 16px; }
+    .cos { grid-template-columns: 1fr; gap: 8px; }
+    .co { grid-template-columns: 116px 1fr; min-height: 88px; }
+    .co-logo { padding: 10px 8px; }
+    .co-text { padding: 12px 14px; }
+    .panel:not(.open) .co.more { display: none; }
+    .panel.long .show-all {
+      display: block; width: 100%; margin-top: 12px; padding: 15px; font: inherit; font-size: 15px; font-weight: 600; color: var(--accent-lo);
+      background: transparent; border: 1px solid var(--accent-lo); border-radius: 999px; cursor: pointer;
+    }
     .memoriam .inner { grid-template-columns: 1fr; text-align: center; gap: 48px; }
     .memoriam img { max-width: 190px; margin: 0 auto; }
     .contact-grid { margin-top: 56px; }
@@ -551,10 +570,10 @@
           <button role="tab" aria-selected="false" aria-controls="grid-scitech" id="tab-scitech" data-tab="scitech" tabindex="-1"><span class="full">Science &amp; Technology</span><span class="short">Sci &amp; Tech</span><span class="count"></span></button>
         </div>
       </div>
-      <div class="logo-grid" id="grid-biotech" role="tabpanel" aria-labelledby="tab-biotech"></div>
-      <div class="logo-grid" id="grid-metals" role="tabpanel" aria-labelledby="tab-metals" hidden></div>
-      <div class="logo-grid" id="grid-crypto" role="tabpanel" aria-labelledby="tab-crypto" hidden></div>
-      <div class="logo-grid" id="grid-scitech" role="tabpanel" aria-labelledby="tab-scitech" hidden></div>
+      <div class="panel" id="grid-biotech" role="tabpanel" aria-labelledby="tab-biotech"></div>
+      <div class="panel" id="grid-metals" role="tabpanel" aria-labelledby="tab-metals" hidden></div>
+      <div class="panel" id="grid-crypto" role="tabpanel" aria-labelledby="tab-crypto" hidden></div>
+      <div class="panel" id="grid-scitech" role="tabpanel" aria-labelledby="tab-scitech" hidden></div>
       <p class="disclaimer">These holdings are listed for information only. Nothing here is an offer, solicitation or investment advice. Trademarks belong to their respective owners.</p>
     </div>
   </section>
@@ -624,100 +643,141 @@
 </footer>
 
 <script>
-  const U = "assets/logos/";
+  // Each holding: name, ticker, website, logo file, what it does, fields (biotech filters), acquired
+  // Acquired companies stay on the page, show "Acquired" instead of a ticker and are left out of the counts
+  const FIELDS = { onc: "Oncology", rare: "Rare disease", neuro: "Neurology", imm: "Immunology", gene: "Gene & cell therapy", heart: "Heart & lung", met: "Metabolic", eye: "Eye" };
   const HOLDINGS = {
     biotech: [
-      ["Vanda Pharmaceuticals", "https://www.vandapharma.com/", "2024-05-VNDA_May_2024.png"],
-      ["Krystal Biotech", "https://www.krystalbio.com/", "2022-07-andorra-holdings-krystal-biotech.png"],
-      ["Mirum Pharmaceuticals", "https://mirumpharma.com/", "2020-12-andorra-holdings-mirum-300x179.png"],
-      ["Cytokinetics", "https://cytokinetics.com/", "2024-05-CYTK_May_2024.png"],
-      ["MoonLake Immunotherapeutics", "https://moonlaketx.com/", "2024-05-MLTX_May_2024.png"],
-      ["Arcutis", "https://www.arcutis.ca/", "2024-05-ARQT_May_2024.png"],
-      ["Axsome Therapeutics", "https://axsome.com/", "2022-07-andorra-holdings-axsome2.png"],
-      ["Roivant Sciences", "https://www.roivant.com/", "2024-05-ROIV_May_2024.png"],
-      ["MeiraGTx", "https://meiragtx.com/", "2022-07-andorra-holdings-meira-gtx.png"],
-      ["Lantheus", "https://www.lantheus.com/", "2022-07-andorra-holdings-lantheus.png"],
-      ["Coya Therapeutics", "https://coyatherapeutics.com/", "2024-05-COYA_May_2024.png"],
-      ["Legend Biotech", "https://www.legendbiotech.com/", "2020-12-andorra-holdings-legn.png"],
-      ["Madrigal Pharmaceuticals", "https://www.madrigalpharma.com/", "2024-05-MDGL_May_2024.png"],
-      ["CRISPR Therapeutics", "https://www.crisprtx.com/", "2022-07-andorra-holdings-crispr.png"],
-      ["Day One Biopharmaceuticals", "https://www.dayonebio.com/", "2024-05-DAWN_May_2024.png", true],
-      ["Aurinia Pharmaceuticals", "https://www.auriniapharma.com/", "2021-11-andorra-holdings-aurinia.png"],
-      ["Rhythm Pharmaceuticals", "https://www.rhythmtx.com/", "2022-07-andorra-holdings-rhythm.png", true],
-      ["Iovance Biotherapeutics", "https://www.iovance.com/", "2024-05-IOVA_May_2024.png"],
-      ["ImmunityBio", "https://immunitybio.com/", "2024-05-IBRX_May_2024.png"],
-      ["TG Therapeutics", "https://www.tgtherapeutics.com/", "2024-05-TGTX_May_2024.png"],
-      ["Monte Rosa Therapeutics", "https://www.monterosatx.com/", "2024-05-GLUE_May_2024.png"],
-      ["UroGen Pharma", "https://www.urogen.com/", "2024-06-Urogen_Pharma_June_2024.png"],
-      ["Nurix Therapeutics", "https://www.nurixtx.com/", "2024-06-NRIX_June_2024.png"],
-      ["Tarsus Pharmaceuticals", "https://tarsusrx.com/", "2024-06-TARS_May_2024.png"],
-      ["Apellis Pharmaceuticals", "https://apellis.com/", "2025-03-Apellis_Pharmaceuticals_Inc.jpg", true],
-      ["Blueprint Medicines", "https://www.blueprintmedicines.com/", "2025-03-Blueprint_Medicines_Corporation.jpg", true],
-      ["Corcept Therapeutics", "https://corcept.com/", "2025-03-Corcept_Therapeutics_Incorporated.jpg"],
-      ["Merus N.V.", "https://www.genmab.com/", "2025-03-Merus_NV.jpg", true],
-      ["Structure Therapeutics", "https://structuretx.com/", "2025-03-Structure_Therapeutics_Inc.jpg"],
-      ["Trevi Therapeutics", "https://www.trevitherapeutics.com/", "2025-03-Trevi_Therapeutics_Inc.jpg"],
-      ["Harmony Biosciences", "https://www.harmonybiosciences.com/", "2025-11-harmony.jpeg"],
-      ["Soleno Therapeutics", "https://soleno.life/", "2025-11-slno.png", true],
-      ["Praxis Precision Medicines", "https://praxismedicines.com/", "2025-11-f08e1c143d300882e0487406e3d25554.jpeg"],
-      ["Liquidia", "https://liquidia.com/", "2025-11-Liquidia-New-Logo-cropped.png"],
-      ["Palvella Therapeutics", "https://palvellatx.com/", "2026-03-images-3.png"],
-      ["CytomX Therapeutics", "https://cytomx.com/", "2026-03-cytomx.png"],
-      ["Tonix Pharmaceuticals", "https://www.tonixpharma.com/", "2026-03-images-4.png"],
-      ["Neurogene", "https://www.neurogene.com/", "2026-03-images.jpeg"],
-      ["Relay Therapeutics", "https://relaytx.com/", "2026-03-images-6.png"],
-      ["Satellos Bioscience", "https://satellos.com/", "satellos.svg"],
-      ["Inhibrx Biosciences", "https://inhibrx.com/", "inhibrx.png"],
-      ["Kodiak Sciences", "https://kodiak.com/", "kodiak.svg"],
-      ["Kiniksa Pharmaceuticals", "https://kiniksa.com/", "kiniksa.png"],
-      ["Mineralys Therapeutics", "https://mineralystx.com/", "mineralys.svg"],
-      ["Precision BioSciences", "https://precisionbiosciences.com/", "precision-biosciences.png"],
-      ["PepGen", "https://www.pepgen.com/", "pepgen.svg"],
-      ["Compass Pathways", "https://www.compasspathways.com/", "compass-pathways.svg"]
+      ["Vanda Pharmaceuticals", "VNDA", "https://www.vandapharma.com/", "vanda", "Psychiatry and sleep medicines, including Fanapt and Hetlioz", "neuro"],
+      ["Krystal Biotech", "KRYS", "https://www.krystalbio.com/", "krystal", "Genetic medicines, led by Vyjuvek for a rare skin disorder", "gene rare"],
+      ["Mirum Pharmaceuticals", "MIRM", "https://mirumpharma.com/", "mirum", "Medicines for rare liver diseases, led by Livmarli", "rare"],
+      ["Cytokinetics", "CYTK", "https://cytokinetics.com/", "cytokinetics", "Muscle-targeted heart medicines, led by Myqorzo", "heart"],
+      ["MoonLake Immunotherapeutics", "MLTX", "https://moonlaketx.com/", "moonlake", "Nanobody therapy for inflammatory skin and joint disease", "imm"],
+      ["Arcutis", "ARQT", "https://www.arcutis.ca/", "arcutis", "Topical treatments for psoriasis and eczema, led by Zoryve", "imm"],
+      ["Axsome Therapeutics", "AXSM", "https://axsome.com/", "axsome", "Treatments for depression, migraine and sleep disorders", "neuro"],
+      ["Roivant Sciences", "ROIV", "https://www.roivant.com/", "roivant", "Builds focused drug companies, mainly in autoimmune disease", "imm"],
+      ["MeiraGTx", "MGTX", "https://meiragtx.com/", "meiragtx", "Gene therapies for eye, brain and salivary gland disease", "gene eye neuro"],
+      ["Lantheus", "LNTH", "https://www.lantheus.com/", "lantheus", "Imaging agents and radiopharmaceuticals for cancer and heart disease", "onc heart"],
+      ["Coya Therapeutics", "COYA", "https://coyatherapeutics.com/", "coya", "Regulatory T cell therapies for neurodegenerative disease", "neuro imm"],
+      ["Legend Biotech", "LEGN", "https://www.legendbiotech.com/", "legend", "CAR-T cell therapy for multiple myeloma, led by Carvykti", "onc gene"],
+      ["Madrigal Pharmaceuticals", "MDGL", "https://www.madrigalpharma.com/", "madrigal", "Rezdiffra, a treatment for the liver disease MASH", "met"],
+      ["CRISPR Therapeutics", "CRSP", "https://www.crisprtx.com/", "crispr", "Gene editing therapies, including Casgevy for sickle cell disease", "gene rare"],
+      ["Day One Biopharmaceuticals", "", "https://www.dayonebio.com/", "day-one", "Cancer medicines for children and adults, led by Ojemda", "onc rare", true],
+      ["Aurinia Pharmaceuticals", "AUPH", "https://www.auriniapharma.com/", "aurinia", "Lupkynis, an oral treatment for lupus nephritis", "imm"],
+      ["Rhythm Pharmaceuticals", "", "https://www.rhythmtx.com/", "rhythm", "Imcivree, a treatment for rare genetic obesity", "rare met", true],
+      ["Iovance Biotherapeutics", "IOVA", "https://www.iovance.com/", "iovance", "Personalized T cell therapy for solid tumors, led by Amtagvi", "onc gene"],
+      ["ImmunityBio", "IBRX", "https://immunitybio.com/", "immunitybio", "Immunotherapies for bladder and other cancers, led by Anktiva", "onc"],
+      ["TG Therapeutics", "TGTX", "https://www.tgtherapeutics.com/", "tg-therapeutics", "Briumvi, a treatment for relapsing multiple sclerosis", "neuro imm"],
+      ["Monte Rosa Therapeutics", "GLUE", "https://www.monterosatx.com/", "monte-rosa", "Molecular glue degraders for cancer and immune disease", "onc imm"],
+      ["UroGen Pharma", "URGN", "https://www.urogen.com/", "urogen", "Treatments for bladder and urinary tract cancers", "onc"],
+      ["Nurix Therapeutics", "NRIX", "https://www.nurixtx.com/", "nurix", "Protein degraders for blood cancers and immune disease", "onc imm"],
+      ["Tarsus Pharmaceuticals", "TARS", "https://tarsusrx.com/", "tarsus", "Eye care medicines, led by Xdemvy for Demodex blepharitis", "eye"],
+      ["Apellis Pharmaceuticals", "", "https://apellis.com/", "apellis", "Complement medicines for eye and rare blood disease", "eye rare", true],
+      ["Blueprint Medicines", "", "https://www.blueprintmedicines.com/", "blueprint", "Precision medicines for mast cell disease and cancer", "onc rare", true],
+      ["Corcept Therapeutics", "CORT", "https://corcept.com/", "corcept", "Cortisol-targeted medicines, led by Korlym for Cushing's syndrome", "met rare"],
+      ["Merus N.V.", "", "https://www.genmab.com/", "merus", "Bispecific antibodies for solid tumors", "onc", true],
+      ["Structure Therapeutics", "GPCR", "https://structuretx.com/", "structure", "Oral small molecules for obesity and diabetes", "met"],
+      ["Trevi Therapeutics", "TRVI", "https://www.trevitherapeutics.com/", "trevi", "Haduvio, in development for chronic cough", "heart"],
+      ["Harmony Biosciences", "HRMY", "https://www.harmonybiosciences.com/", "harmony", "Rare neurological treatments, led by Wakix for narcolepsy", "neuro rare"],
+      ["Soleno Therapeutics", "", "https://soleno.life/", "soleno", "Vykat XR, a treatment for Prader-Willi syndrome", "rare met", true],
+      ["Praxis Precision Medicines", "PRAX", "https://praxismedicines.com/", "praxis", "Medicines for epilepsy and movement disorders", "neuro rare"],
+      ["Liquidia", "LQDA", "https://liquidia.com/", "liquidia", "Yutrepia, an inhaled treatment for pulmonary hypertension", "heart rare"],
+      ["Palvella Therapeutics", "PVLA", "https://palvellatx.com/", "palvella", "Topical therapies for rare genetic skin diseases", "rare"],
+      ["CytomX Therapeutics", "CTMX", "https://cytomx.com/", "cytomx", "Antibody-based cancer drugs activated inside tumors", "onc"],
+      ["Tonix Pharmaceuticals", "TNXP", "https://www.tonixpharma.com/", "tonix", "Tonmya, a non-opioid treatment for fibromyalgia", "neuro"],
+      ["Neurogene", "NGNE", "https://www.neurogene.com/", "neurogene", "Gene therapies for Rett syndrome and other rare brain disorders", "gene neuro rare"],
+      ["Relay Therapeutics", "RLAY", "https://relaytx.com/", "relay", "Precision medicines for cancer and genetic disease", "onc rare"],
+      ["Satellos Bioscience", "MSCL", "https://satellos.com/", "satellos", "Muscle repair therapy for Duchenne muscular dystrophy", "rare"],
+      ["Inhibrx Biosciences", "INBX", "https://inhibrx.com/", "inhibrx", "Engineered antibodies for chondrosarcoma and other cancers", "onc"],
+      ["Kodiak Sciences", "KOD", "https://kodiak.com/", "kodiak", "Long-acting injections for retinal disease", "eye"],
+      ["Kiniksa Pharmaceuticals", "KNSA", "https://kiniksa.com/", "kiniksa", "Arcalyst, a treatment for recurrent pericarditis", "heart imm"],
+      ["Mineralys Therapeutics", "MLYS", "https://mineralystx.com/", "mineralys", "Aldosterone-targeted treatment for high blood pressure", "heart"],
+      ["Precision BioSciences", "DTIL", "https://precisionbiosciences.com/", "precision-biosciences", "In vivo gene editing for hepatitis B and muscular dystrophy", "gene rare"],
+      ["PepGen", "PEPG", "https://www.pepgen.com/", "pepgen", "Therapies for myotonic dystrophy and neuromuscular disease", "rare neuro"],
+      ["Compass Pathways", "CMPS", "https://www.compasspathways.com/", "compass-pathways", "COMP360 psilocybin therapy for treatment-resistant depression", "neuro"]
     ],
     metals: [
-      ["Allied Critical Metals", "https://alliedcritical.com/", "2026-03-acm_560x132@2.png"],
-      ["Uranium Royalty Corp.", "https://www.uraniumroyalty.com/", "2026-03-images.png"],
-      ["Ivanhoe Electric", "https://ivanhoeelectric.com/", "2026-03-images-2.png"],
-      ["Copper Giant Resources", "https://coppergiant.co/", "copper-giant.svg"],
-      ["Founders Metals", "https://www.fdrmetals.com/", "founders-metals.svg"],
-      ["Almonty Industries", "https://almonty.com/", "almonty.svg"],
-      ["NanoXplore", "https://nanoxplore.ca/", "nanoxplore.svg"],
-      ["New Found Gold", "https://newfoundgold.ca/", "new-found-gold.png"],
-      ["McEwen Inc.", "https://www.mcewenmining.com/", "mcewen.png"]
+      ["Allied Critical Metals", "ACM", "https://alliedcritical.com/", "allied-critical-metals", "Borralha tungsten project in northern Portugal"],
+      ["Uranium Royalty Corp.", "UROY", "https://www.uraniumroyalty.com/", "uranium-royalty", "Uranium royalties and physical uranium"],
+      ["Ivanhoe Electric", "IE", "https://ivanhoeelectric.com/", "ivanhoe-electric", "Copper development, led by the Santa Cruz project in Arizona"],
+      ["Copper Giant Resources", "CGNT", "https://coppergiant.co/", "copper-giant", "Mocoa copper-molybdenum deposit in Colombia"],
+      ["Founders Metals", "FDR", "https://www.fdrmetals.com/", "founders-metals", "Antino gold project in Suriname"],
+      ["Almonty Industries", "ALM", "https://almonty.com/", "almonty", "Tungsten mines and projects in Korea, Portugal, Spain and the US"],
+      ["NanoXplore", "GRA", "https://nanoxplore.ca/", "nanoxplore", "Graphene powder and graphene-enhanced materials"],
+      ["New Found Gold", "NFGC", "https://newfoundgold.ca/", "new-found-gold", "Queensway gold project in Newfoundland"],
+      ["McEwen Inc.", "MUX", "https://www.mcewenmining.com/", "mcewen", "Gold and silver mining in the Americas, with copper exploration"]
     ],
     crypto: [
-      ["TheTrumpToken", "https://x.com/thetrumptoken", "2026-03-1500x500-1.jpeg"],
-      ["TheMuskToken", "https://themusktoken.com/", "2026-03-1500x500.jpeg"],
-      ["Sui", "https://sui.io/", "2026-03-5bd0f43855f6434386c59f2341c5aaf0.png"],
-      ["Hyperliquid", "https://hyperliquid.xyz/", "2026-03-618f5ff3eead449c8fcf715462aa9dbe.png"],
-      ["LayerZero", "https://layerzero.network/", "2026-03-e03565d6d4f14b0bb16095f52aa3b16e.png"],
-      ["Zcash", "https://z.cash/", "zcash.svg"],
-      ["Securitize", "https://securitize.io/", "securitize.svg"],
-      ["Bitmine (BMNR)", "https://www.bitminetech.io/", "bitmine.svg"],
-      ["XRP", "https://xrpl.org/", "xrp.svg"],
-      ["Venice (VVV)", "https://venice.ai/", "venice.svg"]
+      ["TheTrumpToken", "GREAT", "https://x.com/thetrumptoken", "thetrumptoken", "Community token on Solana"],
+      ["TheMuskToken", "MUSK", "https://themusktoken.com/", "themusktoken", "Community token on Solana"],
+      ["Sui", "SUI", "https://sui.io/", "sui", "Layer-1 blockchain built for fast, low-cost transactions"],
+      ["Hyperliquid", "HYPE", "https://hyperliquid.xyz/", "hyperliquid", "Layer-1 blockchain and on-chain exchange"],
+      ["LayerZero", "ZRO", "https://layerzero.network/", "layerzero", "Interoperability protocol connecting blockchains"],
+      ["Zcash", "ZEC", "https://z.cash/", "zcash", "Privacy-focused digital currency"],
+      ["Securitize", "SECZ", "https://securitize.io/", "securitize", "Platform for tokenizing securities"],
+      ["Bitmine", "BMNR", "https://www.bitminetech.io/", "bitmine", "Digital-asset treasury and blockchain infrastructure"],
+      ["XRP", "XRP", "https://xrpl.org/", "xrp", "Native asset of the XRP Ledger, used for payments"],
+      ["Venice", "VVV", "https://venice.ai/", "venice", "Privacy-focused AI platform"]
     ],
     scitech: [
-      ["SpaceX", "https://www.spacex.com/", "spacex.svg"],
-      ["XPENG", "https://www.xpeng.com/", "xpeng.svg"]
+      ["SpaceX", "SPCX", "https://www.spacex.com/", "spacex", "Reusable rockets and Starlink satellite internet"],
+      ["XPENG", "XPEV", "https://www.xpeng.com/", "xpeng", "Smart electric vehicles, robotaxis and robotics"]
     ]
   };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Logo grids + ticker
+  // Holdings cards, biotech filters and the scrolling name strip
+  const FIRST = 8; // companies shown on a phone before "Show all"
+  const PLATES = ["bitmine", "hyperliquid", "themusktoken"]; // logos on their own dark background
   let total = 0;
   for (const [key, items] of Object.entries(HOLDINGS)) {
-    const grid = document.getElementById("grid-" + key);
-    const active = items.filter(h => !h[3]).length; // acquired companies stay on the page but are not counted
+    const panel = document.getElementById("grid-" + key);
+    const active = items.filter(h => !h[6]).length;
     total += active;
     document.querySelector(`[data-tab="${key}"] .count`).textContent = active;
-    grid.innerHTML = items.map(([name, url, img, acquired], i) => `
-      <a class="logo" href="${url}" target="_blank" rel="noopener" title="${name}${acquired ? " (acquired)" : ""}" style="--i:${i}">
-        ${acquired ? '<span class="badge">Acquired</span>' : ""}
-        <img src="${U + img}" alt="${name}" loading="lazy">
-        <span class="label">${name}</span>
-      </a>`).join("");
+    panel.innerHTML = `<div class="cos">${items.map(([name, tick, url, logo, what, fields = "", acquired]) => `
+      <a class="co" href="${url}" target="_blank" rel="noopener" data-f="${fields}">
+        <span class="co-logo"><img srcset="assets/logos/${logo}.webp 3x" alt="" loading="lazy" decoding="async"${PLATES.includes(logo) ? ' class="plate"' : ""}></span>
+        <span class="co-text"><span class="co-name">${name}</span> <span class="co-tick${acquired ? " acquired" : ""}">${acquired ? "Acquired" : tick}</span>
+        <span class="co-what">${what}</span></span>
+      </a>`).join("")}</div><button class="show-all" type="button" aria-expanded="false"></button>`;
+
+    const cards = [...panel.querySelectorAll(".co")], more = panel.querySelector(".show-all");
+    const show = field => {
+      const on = cards.filter(c => { c.hidden = !!field && !c.dataset.f.split(" ").includes(field); return !c.hidden; });
+      const long = on.length > FIRST + 4;
+      on.forEach((c, i) => { c.style.setProperty("--i", i); c.classList.toggle("more", long && i >= FIRST); });
+      panel.classList.toggle("long", long);
+      setOpen(false, on.length);
+      return on.length;
+    };
+    const setOpen = (open, n = cards.filter(c => !c.hidden).length) => {
+      panel.classList.toggle("open", open);
+      more.setAttribute("aria-expanded", open);
+      more.textContent = open ? "Show fewer" : `Show all ${n} companies`;
+    };
+    more.addEventListener("click", () => {
+      const open = !panel.classList.contains("open");
+      setOpen(open);
+      if (!open) panel.scrollIntoView({ block: "start" });
+    });
+    show("");
+
+    if (items.some(h => h[5])) {
+      const chips = document.createElement("div");
+      chips.className = "chips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Filter by field");
+      chips.innerHTML = [["", "All"], ...Object.entries(FIELDS)].map(([f, label]) => `<button type="button" data-field="${f}" aria-pressed="${!f}">${label.replace("&", "&amp;")}</button>`).join("");
+      const said = document.createElement("p");
+      said.className = "sr-only"; said.setAttribute("role", "status");
+      panel.prepend(chips, said);
+      chips.addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+        said.textContent = `${b.textContent}: ${show(b.dataset.field)} companies`;
+        panel.classList.remove("play"); void panel.offsetWidth; panel.classList.add("play");
+      });
+    }
   }
   const hc = document.getElementById("holding-count");
   hc.dataset.count = total; hc.textContent = total;
@@ -820,9 +880,9 @@
     io.unobserve(el);
   }), { threshold: .15, rootMargin: "0px 0px -40px 0px" });
   document.querySelectorAll(".reveal, .stagger, .stats").forEach(el => io.observe(el));
-  // Logo tiles cascade in the first time the grid scrolls into view
+  // Cards cascade in the first time the holdings scroll into view
   new IntersectionObserver((en, o) => {
-    if (en[0].isIntersecting) { document.querySelector(".logo-grid:not([hidden])").classList.add("play"); o.disconnect(); }
+    if (en[0].isIntersecting) { document.querySelector(".panel:not([hidden])").classList.add("play"); o.disconnect(); }
   }, { rootMargin: "0px 0px -80px 0px" }).observe(document.getElementById("holdings"));
 
   // Focus carousel progress (mobile)

@@ -1,2 +1,5 @@
 # Local Claude Code preview config
 .claude/
+node_modules/
+package-lock.json
+source/package.json
