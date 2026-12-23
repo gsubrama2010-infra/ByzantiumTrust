@@ -248,6 +248,7 @@
   }
   .tabs button[aria-selected="true"] { color: #fff; }
   .tabs button .count { opacity: .55; margin-left: 5px; font-weight: 400; font-size: 12px; }
+  .tabs .short { display: none; }
   .logo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 14px; }
   .logo-grid[hidden] { display: none; }
   .logo {
@@ -333,6 +334,7 @@
     .hero-shade { background: linear-gradient(0deg, var(--space) 0%, rgba(0,0,0,.92) 34%, rgba(0,0,0,.35) 56%, rgba(0,0,0,0) 72%); }
     .hero-meta { display: none; }
   }
+  @media (max-width: 359px) { .tabs button .count { display: none; } }
   @media (max-width: 720px) {
     .wrap { padding: 0 20px; }
     .nav { height: 70px; }
@@ -358,7 +360,9 @@
     .swipe b { color: var(--accent); font-weight: 500; }
     .holdings-head { margin-bottom: 30px; }
     .tabs { display: flex; width: 100%; }
-    .tabs button { flex: 1; padding: 11px 6px; font-size: 13.5px; }
+    .tabs button { flex: 1 1 auto; padding: 11px 5px; font-size: 13.5px; }
+    .tabs .full { display: none; }
+    .tabs .short { display: inline; }
     .logo-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .logo { border-radius: 14px; }
     .logo img { max-height: 50%; transform: translateY(-6px); }
@@ -534,11 +538,13 @@
           <button role="tab" aria-selected="true" aria-controls="grid-biotech" id="tab-biotech" data-tab="biotech">Biotech<span class="count"></span></button>
           <button role="tab" aria-selected="false" aria-controls="grid-metals" id="tab-metals" data-tab="metals" tabindex="-1">Metals<span class="count"></span></button>
           <button role="tab" aria-selected="false" aria-controls="grid-crypto" id="tab-crypto" data-tab="crypto" tabindex="-1">Crypto<span class="count"></span></button>
+          <button role="tab" aria-selected="false" aria-controls="grid-scitech" id="tab-scitech" data-tab="scitech" tabindex="-1"><span class="full">Science &amp; Technology</span><span class="short">Sci &amp; Tech</span><span class="count"></span></button>
         </div>
       </div>
       <div class="logo-grid" id="grid-biotech" role="tabpanel" aria-labelledby="tab-biotech"></div>
       <div class="logo-grid" id="grid-metals" role="tabpanel" aria-labelledby="tab-metals" hidden></div>
       <div class="logo-grid" id="grid-crypto" role="tabpanel" aria-labelledby="tab-crypto" hidden></div>
+      <div class="logo-grid" id="grid-scitech" role="tabpanel" aria-labelledby="tab-scitech" hidden></div>
       <p class="disclaimer">These holdings are listed for information only. Nothing here is an offer, solicitation or investment advice. Trademarks belong to their respective owners.</p>
     </div>
   </section>
@@ -627,12 +633,11 @@
       ["CRISPR Therapeutics", "http://www.crisprtx.com/", "2022-07-andorra-holdings-crispr.png"],
       ["Day One Biopharmaceuticals", "https://www.dayonebio.com/", "2024-05-DAWN_May_2024.png", true],
       ["Aurinia Pharmaceuticals", "https://www.auriniapharma.com/", "2021-11-andorra-holdings-aurinia.png"],
-      ["Rhythm Pharmaceuticals", "https://www.rhythmtx.com/", "2022-07-andorra-holdings-rhythm.png"],
+      ["Rhythm Pharmaceuticals", "https://www.rhythmtx.com/", "2022-07-andorra-holdings-rhythm.png", true],
       ["Iovance Biotherapeutics", "https://www.iovance.com/", "2024-05-IOVA_May_2024.png"],
       ["ImmunityBio", "https://immunitybio.com/", "2024-05-IBRX_May_2024.png"],
       ["TG Therapeutics", "https://www.tgtherapeutics.com/", "2024-05-TGTX_May_2024.png"],
       ["Monte Rosa Therapeutics", "https://www.monterosatx.com/", "2024-05-GLUE_May_2024.png"],
-      ["Cullinan Therapeutics", "https://cullinantherapeutics.com/", "2024-05-CGEM_May_2024.png"],
       ["UroGen Pharma", "https://www.urogen.com/", "2024-06-Urogen_Pharma_June_2024.png"],
       ["Nurix Therapeutics", "https://www.nurixtx.com/", "2024-06-NRIX_June_2024.png"],
       ["Tarsus Pharmaceuticals", "https://tarsusrx.com/", "2024-06-TARS_May_2024.png"],
@@ -642,7 +647,6 @@
       ["Merus N.V.", "https://merus.nl/", "2025-03-Merus_NV.jpg", true],
       ["Structure Therapeutics", "https://structuretx.com/", "2025-03-Structure_Therapeutics_Inc.jpg"],
       ["Trevi Therapeutics", "https://www.trevitherapeutics.com/", "2025-03-Trevi_Therapeutics_Inc.jpg"],
-      ["Biomea Fusion", "https://biomeafusion.com/", "2025-11-images.jpeg"],
       ["Harmony Biosciences", "https://www.harmonybiosciences.com/", "2025-11-harmony.jpeg"],
       ["Soleno Therapeutics", "https://soleno.life/", "2025-11-slno.png", true],
       ["Praxis Precision Medicines", "https://praxismedicines.com/", "2025-11-f08e1c143d300882e0487406e3d25554.jpeg"],
@@ -650,14 +654,16 @@
       ["Palvella Therapeutics", "https://palvellatx.com/", "2026-03-images-3.png"],
       ["CytomX Therapeutics", "https://cytomx.com/", "2026-03-cytomx.png"],
       ["Tonix Pharmaceuticals", "https://www.tonixpharma.com/", "2026-03-images-4.png"],
-      ["Immunome", "https://immunome.com/", "2026-03-1741687676807.jpeg"],
       ["Neurogene", "https://www.neurogene.com/", "2026-03-images.jpeg"],
       ["Relay Therapeutics", "https://relaytx.com/", "2026-03-images-6.png"],
       ["Satellos Bioscience", "https://satellos.com/", "satellos.svg"],
       ["Inhibrx Biosciences", "https://inhibrx.com/", "inhibrx.png"],
       ["Kodiak Sciences", "https://kodiak.com/", "kodiak.svg"],
       ["Kiniksa Pharmaceuticals", "https://kiniksa.com/", "kiniksa.png"],
-      ["Mineralys Therapeutics", "https://mineralystx.com/", "mineralys.svg"]
+      ["Mineralys Therapeutics", "https://mineralystx.com/", "mineralys.svg"],
+      ["Precision BioSciences", "https://precisionbiosciences.com/", "precision-biosciences.png"],
+      ["PepGen", "https://www.pepgen.com/", "pepgen.svg"],
+      ["Compass Pathways", "https://www.compasspathways.com/", "compass-pathways.svg"]
     ],
     metals: [
       ["Allied Critical Metals", "https://alliedcritical.com/", "2026-03-acm_560x132@2.png"],
@@ -667,7 +673,8 @@
       ["Founders Metals", "https://www.fdrmetals.com/", "founders-metals.svg"],
       ["Almonty Industries", "https://almonty.com/", "almonty.svg"],
       ["NanoXplore", "https://nanoxplore.ca/", "nanoxplore.svg"],
-      ["New Found Gold", "https://newfoundgold.ca/", "new-found-gold.png"]
+      ["New Found Gold", "https://newfoundgold.ca/", "new-found-gold.png"],
+      ["McEwen Inc.", "https://www.mcewenmining.com/", "mcewen.png"]
     ],
     crypto: [
       ["TheTrumpToken", "https://x.com/thetrumptoken", "2026-03-1500x500-1.jpeg"],
@@ -680,6 +687,10 @@
       ["Bitmine (BMNR)", "https://www.bitminetech.io/", "bitmine.svg"],
       ["XRP", "https://xrpl.org/", "xrp.svg"],
       ["Venice (VVV)", "https://venice.ai/", "venice.svg"]
+    ],
+    scitech: [
+      ["SpaceX", "https://www.spacex.com/", "spacex.svg"],
+      ["XPENG", "https://www.xpeng.com/", "xpeng.svg"]
     ]
   };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -688,8 +699,9 @@
   let total = 0;
   for (const [key, items] of Object.entries(HOLDINGS)) {
     const grid = document.getElementById("grid-" + key);
-    total += items.length;
-    document.querySelector(`[data-tab="${key}"] .count`).textContent = items.length;
+    const active = items.filter(h => !h[3]).length; // acquired companies stay on the page but are not counted
+    total += active;
+    document.querySelector(`[data-tab="${key}"] .count`).textContent = active;
     grid.innerHTML = items.map(([name, url, img, acquired], i) => `
       <a class="logo" href="${url}" target="_blank" rel="noopener" title="${name}${acquired ? " (acquired)" : ""}" style="--i:${i}">
         ${acquired ? '<span class="badge">Acquired</span>' : ""}
